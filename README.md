@@ -4,6 +4,8 @@ A one-page dashboard for an operations lead with ten minutes each morning. It an
 
 Built for 30 days of usage data across 8 services (`data/service-usage.json`).
 
+**Live demo:** https://jal-gg.github.io/Pulse/ (the hosted version runs the same data logic in your browser, since GitHub Pages has no server).
+
 ## Run it
 
 ```bash
@@ -62,7 +64,8 @@ Impossible rows (errors above requests, bad dates) are dropped. I checked region
 ```
 server/clean.js     cleaning, returns rows and a report of what it did
 server/metrics.js   pure maths: aggregation, windows, trends, burn rate
-server/app.js       Express API
+server/service.js    the whole "API" as plain functions (also runs in the browser)
+server/app.js       Express wrapper around it
 web/                React + Mantine UI, charts are plain SVG
 data/               the source JSON
 design/             early prototypes (not used by the app)
@@ -72,6 +75,8 @@ API:
 
 - `GET /api/meta`: services, date bounds, SLO targets, data-quality report
 - `GET /api/overview?services=a,b&from=YYYY-MM-DD&to=YYYY-MM-DD&q=text&slo=99`: KPIs, per-service stats, findings and daily series. The UI builds all its wording from these fields. Bad input returns 400.
+
+Hosting: a GitHub Actions workflow (`.github/workflows/pages.yml`) runs the tests, builds a static copy (`VITE_STATIC=1`) and deploys it to GitHub Pages on every push to `main`.
 
 Charts are hand-written SVG because I needed gaps, stacking and line highlighting that the stock chart library could not do. Everything else uses Mantine components.
 

@@ -12,6 +12,7 @@ import ServiceChips from './components/ServiceChips.jsx';
 import SplitView from './components/SplitView.jsx';
 import { METRICS, buildSeries } from './lib/metrics.js';
 import dayjs from 'dayjs';
+import { getMeta, getOverview } from './lib/api.js';
 
 export default function App() {
   const { toggleColorScheme } = useMantineColorScheme();
@@ -31,7 +32,7 @@ export default function App() {
   const [open, setOpen] = useState(new Set());
 
   useEffect(() => {
-    fetch('/api/meta').then((r) => r.json()).then(setMeta).catch((e) => setError(e.message));
+    getMeta().then(setMeta).catch((e) => setError(e.message));
   }, []);
 
   const query = useMemo(() => {
@@ -47,8 +48,7 @@ export default function App() {
     const ctl = new AbortController();
     setLoading(true);
     const t = setTimeout(() => {
-      fetch(`/api/overview?${query}`, { signal: ctl.signal })
-        .then((r) => (r.ok ? r.json() : r.json().then((b) => Promise.reject(new Error(b.error || `API ${r.status}`)))))
+      getOverview(query, ctl.signal)
         .then((d) => { setData(d); setError(null); })
         .catch((e) => e.name !== 'AbortError' && setError(e.message))
         .finally(() => setLoading(false));
