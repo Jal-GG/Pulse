@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Collapse, SegmentedControl, TextInput, Tooltip } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import Chart from './Chart.jsx';
@@ -9,6 +10,20 @@ const COLS = [['risk', 'Service', 'Sorted by risk by default. Click any column t
 const KEY = { risk: (s) => s.burn, name: (s) => s.service, err: (s) => s.errorRate, bud: (s) => s.budgetUsed, burn: (s) => s.burn, p95: (s) => s.p95, spend: (s) => s.cost };
 const tone = (v) => (v >= 1 ? 'crit' : v >= 0.8 ? 'warn' : '');
 const dotCls = (s) => (s.status === 'critical' ? 'crit' : s.status === 'warning' ? 'warn' : '');
+
+// Tooltip lives on <body> so no transformed ancestor can offset it; it is clamped to the viewport.
+function CellTip({ tip }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ left: tip.x, top: tip.y });
+  useLayoutEffect(() => {
+    const w = ref.current.offsetWidth;
+    const h = ref.current.offsetHeight;
+    const left = Math.max(8, Math.min(tip.x - w / 2, window.innerWidth - w - 8));
+    const top = tip.y - h - 14 < 8 ? tip.y + 18 : tip.y - h - 14;
+    setPos({ left, top });
+  }, [tip]);
+  return createPortal(<div ref={ref} className="gt" style={{ left: pos.left, top: pos.top }}>{tip.text}</div>, document.body);
+}
 
 function HealthBar({ s, onTip, r }) {
   return (
@@ -98,7 +113,7 @@ export default function Ledger({ data, open, setOpen, setHover, q, setQ, colorIn
       </div>
       {rows.length ? rows.map((s, i) => <Row key={s.service} i={i} s={s} open={open.has(s.service)} toggle={() => toggle(s.service)} setHover={setHover} onTip={setTip} dates={data.dates} colorIndex={colorIndex} />)
         : <div className="empty">{filter === 'risk' ? 'No services at risk in this range.' : 'No services match.'}</div>}
-      {tip && <div className="gt" style={{ left: tip.x + 12, top: tip.y - 36 }}>{tip.text}</div>}
+      {tip && <CellTip tip={tip} />}
     </section>
   );
 }

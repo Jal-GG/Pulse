@@ -68,8 +68,8 @@ export default function TopBar({ meta, range, setRange, slo, setSlo, picked, set
         </div>
       </div>
 
-      <div className="fbar card in" style={{ '--i': 0 }} role="group" aria-label="Filters">
-        <Field label="Service" grow>
+      <div className="fbar card in" style={{ '--i': 0, gridTemplateColumns: dirty ? 'minmax(200px,1.1fr) minmax(300px,1.6fr) minmax(220px,1fr) auto' : 'minmax(200px,1.1fr) minmax(300px,1.6fr) minmax(220px,1fr)' }} role="group" aria-label="Filters">
+        <Field label="Service">
           <ServiceFilter services={meta.services} picked={picked} setPicked={setPicked} />
         </Field>
         <Field label="Date range">
@@ -81,7 +81,7 @@ export default function TopBar({ meta, range, setRange, slo, setSlo, picked, set
           </div>
         </Field>
         <Field label="Reliability target" hint="Success-rate target. Error budget = 1 − target. The data does not state an SLO, so this is an assumption you can change.">
-          <SegmentedControl size="xs" color="pulse" value={String(slo)} onChange={(v) => setSlo(+v)} data={meta.sloTargets.map((v) => ({ value: String(v), label: `${v}%` }))} aria-label="Reliability target" />
+          <SegmentedControl fullWidth size="xs" color="pulse" value={String(slo)} onChange={(v) => setSlo(+v)} data={meta.sloTargets.map((v) => ({ value: String(v), label: `${v}%` }))} aria-label="Reliability target" />
         </Field>
         {dirty && <Button variant="subtle" size="xs" leftSection={<IconX size={14} />} onClick={onReset}>Reset</Button>}
       </div>
