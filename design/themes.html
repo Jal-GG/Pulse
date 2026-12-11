@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning Ops Check – theme preview</title>
+<style>
+/* ============ THEMES (swap these tokens = whole look) ============ */
+[data-theme=midnight]{--bg:#0b0d12;--bg2:#0b0d12;--panel:#12151c;--panel2:#171b24;--border:#232836;--text:#e8eaf0;--muted:#8b93a7;--accent:#7c8cff;--accent2:#59d0ff;--good:#3ddc97;--warn:#ffc24b;--bad:#ff5d6c;--radius:14px;--shadow:0 1px 0 #ffffff08 inset,0 10px 30px #00000055;--glow:0 0 0 1px #7c8cff33,0 8px 40px #7c8cff22;--font:'Inter',system-ui,sans-serif}
+[data-theme=paper]{--bg:#f5f6f8;--bg2:#f5f6f8;--panel:#ffffff;--panel2:#f8f9fb;--border:#e6e8ee;--text:#14171f;--muted:#6b7385;--accent:#4f46e5;--accent2:#0ea5e9;--good:#12a36b;--warn:#d98a00;--bad:#e5384f;--radius:16px;--shadow:0 1px 2px #1018280d,0 8px 24px #10182810;--glow:0 1px 2px #1018280d,0 12px 32px #4f46e522;--font:'Inter',system-ui,sans-serif}
+[data-theme=aurora]{--bg:#070611;--bg2:radial-gradient(1200px 600px at 85% -10%,#5b2bff33,transparent 60%),radial-gradient(900px 500px at -5% 20%,#00e0ff22,transparent 60%),#070611;--panel:#ffffff0a;--panel2:#ffffff0f;--border:#ffffff1a;--text:#f2f0ff;--muted:#a49fc4;--accent:#a78bfa;--accent2:#22d3ee;--good:#34f5b0;--warn:#ffd166;--bad:#ff4d8d;--radius:20px;--shadow:0 10px 40px #00000066;--glow:0 0 0 1px #a78bfa44,0 10px 60px #a78bfa33;--font:'Inter',system-ui,sans-serif}
+
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg2);background-color:var(--bg);color:var(--text);min-height:100vh;transition:background .5s,color .4s}
+.app{display:grid;grid-template-columns:72px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0;background:var(--panel);backdrop-filter:blur(14px)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:14px;box-shadow:var(--glow)}
+.nav{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--muted);cursor:pointer;transition:.2s;font-size:18px}
+.nav:hover{background:var(--panel2);color:var(--text);transform:translateX(2px)}
+.nav.on{background:var(--panel2);color:var(--accent);box-shadow:var(--glow)}
+main{padding:22px 28px 60px;max-width:1500px;width:100%;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip,.seg button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer;transition:.2s;font-family:inherit;backdrop-filter:blur(10px)}
+.chip:hover,.seg button:hover{border-color:var(--accent)}
+.seg{display:flex;gap:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:5px 11px}
+.seg button.on{background:var(--accent);color:#fff}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;backdrop-filter:blur(14px);transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--glow);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+/* status hero */
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:16px 20px;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--bad) 40%,var(--border));background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 16%,transparent),transparent 70%),var(--panel)}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 0 var(--bad);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px #0000}100%{box-shadow:0 0 0 0 #0000}}
+.hero b{font-size:15px}.hero span{color:var(--muted);font-size:13px}.hero .go{margin-left:auto}
+.btn{background:var(--accent);color:#fff;border:0;padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px;transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+.kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px;font-weight:600;display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border-radius:99px}
+.d.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}.d.good{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}.d.flat{color:var(--muted);background:var(--panel2)}
+.kpi svg{display:block;margin-top:10px;width:100%;height:34px}
+/* grid */
+.row{display:grid;gap:14px;margin-bottom:16px}
+.r1{grid-template-columns:2fr 1fr}.r2{grid-template-columns:2fr 1fr}
+.card h3{font-size:14px;margin-bottom:2px}.card .hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s .3s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.area{opacity:0;animation:fade 1s 1.1s forwards}@keyframes fade{to{opacity:1}}
+/* feed */
+.feed{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);transition:.2s;cursor:pointer}
+.item:hover{transform:translateX(4px);border-color:var(--accent)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.item b{font-size:13.5px}.item p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--muted);margin-left:6px;font-weight:500}
+/* heatmap */
+.heat{display:grid;grid-template-columns:110px repeat(30,1fr);gap:3px;align-items:center;font-size:12px}
+.heat .n{color:var(--muted);white-space:nowrap}
+.heat i{height:20px;border-radius:4px;opacity:0;animation:pop .4s forwards;transition:transform .15s}
+.heat i:hover{transform:scale(1.5);z-index:2;position:relative}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1}}
+.legend{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);margin-top:12px}
+.legend i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--good),var(--warn),var(--bad))}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:right;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--border)}
+tr{transition:background .15s}tbody tr:hover{background:var(--panel2)}
+.pill{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.pill.ok{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}.pill.crit{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.bar{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;animation:grow 1.2s .4s forwards}
+@keyframes grow{to{width:var(--w)}}
+/* quality */
+.q{display:flex;flex-direction:column;gap:8px;font-size:12.5px}.q div{display:flex;justify-content:space-between;padding:8px 10px;background:var(--panel2);border-radius:10px;gap:10px}
+.q span:last-child{color:var(--muted);text-align:right}
+/* entry animation */
+.rise{opacity:0;transform:translateY(16px);animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+/* theme picker */
+.picker{position:fixed;right:18px;bottom:18px;z-index:9;display:flex;gap:6px;background:var(--panel);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.picker button{border:0;background:transparent;color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-family:inherit}
+.picker button.on{background:var(--accent);color:#fff}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.r1,.r2{grid-template-columns:1fr}}
+@media(max-width:700px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:1fr 1fr}.heat{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">O</div>
+    <div class="nav on" title="Overview">◧</div><div class="nav" title="Services">▤</div><div class="nav" title="Costs">$</div><div class="nav" title="Data quality">✓</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="picker" id="picker">
+  <button data-t="midnight" class="on">Midnight</button><button data-t="paper">Paper</button><button data-t="aurora">Aurora</button>
+</div>
+
+<script>
+// ---- illustrative data shaped like service-usage.json (search degrading from Oct 21) ----
+let s=7;const rnd=()=>((s=(s*9301+49297)%233280)/233280);
+const svcs=[['search',.0075],['payments-api',.0042],['media-resize',.0085],['reports',.0098],['notifications',.0030],['auth-api',.0022],['ledger',.0020],['web-gateway',.0009]];
+const days=30;
+const series=svcs.map(([n,b])=>Array.from({length:days},(_,i)=>{
+  let v=b*(0.75+rnd()*.5);
+  if(n==='search'&&i>=19) v=[.0099,.0121,.0128,.0137,.0190,.0228,.0312,.0215,.0358,.0359,.0359][Math.min(i-19,10)]*(i>27?1:1);
+  return v}));
+const fmt=v=>(v*100).toFixed(2)+'%';
+const color=v=>{const t=Math.min(v/.03,1);const c=t<.35?`var(--good)`:t<.65?`var(--warn)`:`var(--bad)`;return `color-mix(in srgb,${c} ${25+t*75}%,transparent)`};
+function spark(vals,col){const w=200,h=34,mx=Math.max(...vals),mn=Math.min(...vals);
+  const pts=vals.map((v,i)=>[i/(vals.length-1)*w,h-2-((v-mn)/(mx-mn||1))*(h-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="line" style="--len:400" d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}
+function chart(){const W=760,H=270,P={l:44,r:10,t:10,b:26};const iw=W-P.l-P.r,ih=H-P.t-P.b,mx=.04;
+  const X=i=>P.l+i/(days-1)*iw,Y=v=>P.t+ih-(v/mx)*ih;
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 5"/><text x="${P.l-8}" y="${y+4}" text-anchor="end" fill="var(--muted)" font-size="11">${(v*100).toFixed(0)}%</text>`}
+  for(let i=0;i<days;i+=5)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" fill="var(--muted)" font-size="11">Oct ${i+1}</text>`;
+  const cols=['var(--bad)','var(--accent)','var(--accent2)','var(--warn)','var(--good)','#c084fc','#f472b6','#94a3b8'];
+  let lines='';series.forEach((a,k)=>{const d=a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+    if(k===0)lines+=`<path class="area" d="${d}L${X(days-1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="url(#ar)"/>`;
+    lines+=`<path class="line" style="--len:1600;${k?'opacity:.55':''}" d="${d}" fill="none" stroke="${cols[k]}" stroke-width="${k?1.6:2.8}" stroke-linejoin="round"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bad)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bad)" stop-opacity="0"/></linearGradient></defs>${g}${lines}
+  <line x1="${X(20)}" x2="${X(20)}" y1="${P.t}" y2="${P.t+ih}" stroke="var(--warn)" stroke-dasharray="4 4"/><text x="${X(20)+6}" y="${P.t+12}" fill="var(--warn)" font-size="11">search degrades · Oct 21</text></svg>`}
+function count(el,to,f,dur=1100){const t0=performance.now();const step=t=>{const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=f(to*e);p<1&&requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+const kpis=[
+ ['Services at risk',1,v=>Math.round(v)+' / 8','1 critical','bad',[1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],'var(--bad)'],
+ ['Success rate',99.4,v=>v.toFixed(2)+'%','▼ 0.25 pt','bad',series[0].map((v,i)=>1-(series.reduce((a,b)=>a+b[i],0)/8)),'var(--accent)'],
+ ['p95 latency',245,v=>Math.round(v)+' ms','▲ 82%','bad',[130,128,135,140,138,141,150,160,230,260,300,480,720,1105],'var(--warn)'],
+ ['Requests / day',1.47,v=>v.toFixed(2)+'M','▲ 3%','flat',[1.5,1.4,1.5,1.2,1.1,1.5,1.5,1.4,1.5,1.2,1.1,1.5,1.5,1.5],'var(--accent2)'],
+ ['Spend (30d)',16713,v=>'$'+Math.round(v).toLocaleString(),'▲ 5%','flat',[550,520,330,340,560,540,540,550,500,320,330,520,540,560],'var(--accent)'],
+ ['Cost / 1k req',.38,v=>'$'+v.toFixed(3),'0%','good',[.38,.38,.38,.39,.38,.38,.38,.38,.38,.38,.38,.38,.38,.38],'var(--good)'],
+];
+const feed=[
+ ['bad','search','AP-SOUTHEAST-1','Error rate 0.84% → 2.70% (3.2×), elevated since Oct 23. p95 336 → 1,105 ms. Start here: likely a bad deploy or dependency.'],
+ ['warn','Spend is flat','','Cost per 1k requests unchanged at $0.38. No cost anomaly this week.'],
+ ['warn','Data caveat','','1 conflicting row quarantined (Payments-API, Oct 19). 1 day of search cost blanked (negative value).'],
+];
+const rows=svcs.map(([n],i)=>{const a=series[i];const rate=a.slice(-7).reduce((x,y)=>x+y)/7;return [n,['ap-south-1','ap-south-1','us-east-1','eu-west-1','ap-south-1','ap-south-1','ap-south-1','ap-south-1'][i],[3.9,2.5,1.5,.3,10.6,4.8,1.9,16.3][i],rate,[1105,180,427,929,63,97,156,45][i],[3600,2428,2032,1447,934,1084,1636,3500][i],i===0]});
+const money=Math.max(...rows.map(r=>r[5]));
+
+function render(){
+ document.getElementById('main').innerHTML=`
+ <header class="rise"><div><h1>Morning ops check</h1><div class="sub">8 services · Oct 1 – Oct 30 · updated just now</div></div>
+  <div class="filters"><div class="seg"><button>7d</button><button class="on">30d</button><button>Custom</button></div><button class="chip">All services ▾</button><button class="chip">⌕ Search</button></div></header>
+ <div class="hero rise" style="--i:1"><div class="pulse"></div><div><b>search needs attention</b><br><span>Error rate up 3.2× and p95 up 229% vs the previous 7 days.</span></div><button class="btn go">Investigate →</button></div>
+ <div class="kpis">${kpis.map((k,i)=>`<div class="card kpi rise" style="--i:${i+2}"><div class="l">${k[0]}</div><div class="v" data-i="${i}">0</div><span class="d ${k[4]}">${k[3]}</span>${spark(k[5],k[6])}</div>`).join('')}</div>
+ <div class="row r1">
+  <div class="card rise" style="--i:8"><div class="top"><div><h3>Error rate by service</h3><div class="hint">Daily · highlighted line is the worst offender</div></div><div class="seg"><button class="on">Errors</button><button>p95</button><button>Cost</button></div></div>${chart()}</div>
+  <div class="card rise" style="--i:9"><h3>What to look at</h3><div class="hint">Auto-detected, 7d vs prior 7d</div><div class="feed">${feed.map(f=>`<div class="item"><div class="dot" style="background:var(--${f[0]})"></div><div><b>${f[1]}</b><span class="tag">${f[2]}</span><p>${f[3]}</p></div></div>`).join('')}</div></div>
+ </div>
+ <div class="row r2">
+  <div class="card rise" style="--i:10"><h3>Error-rate heatmap</h3><div class="hint">Service × day. The pattern shows when a problem started and whether it spreads.</div>
+   <div class="heat">${svcs.map(([n],r)=>`<span class="n">${n}</span>`+series[r].map((v,i)=>`<i title="${n} · Oct ${i+1} · ${fmt(v)}" style="background:${color(v)};animation-delay:${(r*30+i)*6}ms"></i>`).join('')).join('')}</div>
+   <div class="legend">low <i></i> high</div></div>
+  <div class="card rise" style="--i:11"><h3>Data quality</h3><div class="hint">241 rows in → 239 used</div><div class="q">
+   <div><span>Duplicate removed</span><span>payments-api · Oct 12</span></div><div><span>Quarantined</span><span>Payments-API · Oct 19</span></div><div><span>Cost blanked</span><span>search · Oct 9</span></div><div><span>p95 missing</span><span>2 rows</span></div></div></div>
+ </div>
+ <div class="card rise" style="--i:12"><h3>All services</h3><div class="hint">Sorted by risk</div><table><thead><tr><th>Service</th><th>Status</th><th>Requests</th><th>Error rate (7d)</th><th>p95</th><th>Spend</th><th style="width:140px">Share of spend</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>${r[0]}</b> <span class="tag">${r[1]}</span></td><td><span class="pill ${r[6]?'crit':'ok'}">${r[6]?'Critical':'OK'}</span></td><td>${r[2]}M</td><td style="color:${r[6]?'var(--bad)':'inherit'};font-weight:${r[6]?700:400}">${fmt(r[3])}</td><td>${r[4]} ms</td><td>$${r[5].toLocaleString()}</td><td><div class="bar"><i style="--w:${r[5]/money*100}%"></i></div></td></tr>`).join('')}
+ </tbody></table></div>`;
+ document.querySelectorAll('.kpi .v').forEach(el=>{const k=kpis[+el.dataset.i];count(el,k[1],k[2])});
+}
+render();
+document.getElementById('picker').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.documentElement.dataset.theme=t;[...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target));render()};
+</script>
+</body>
+</html>
