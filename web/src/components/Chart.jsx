@@ -31,7 +31,7 @@ export default function Chart({ series, dates, mode = 'line', f, yf, refLine, fl
   const narrow = w < 560;
   const H = height ?? (narrow ? 236 : w < 900 ? 288 : 324);
   const n = dates.length;
-  const P = { l: narrow ? 42 : 50, r: label && !narrow ? 88 : 16, t: 14, b: 28 };
+  const P = { l: narrow ? 42 : 50, r: label && !narrow ? 112 : 16, t: 14, b: 28 };
   const iw = Math.max(w - P.l - P.r, 10);
   const ih = H - P.t - P.b;
 
@@ -95,7 +95,19 @@ export default function Chart({ series, dates, mode = 'line', f, yf, refLine, fl
   const leave = () => { setHov(null); setNear(null); };
 
   const eff = highlight ?? near;
-  const byStatus = colorBy === 'status' && !single;
+  // When many series are flagged, colouring them all red tells you nothing: fall back to per-service colours,
+  // emphasise only the three highest and label only those, spacing the labels so they never overlap.
+  const lastIdx = (sr) => { for (let i = sr.vals.length - 1; i >= 0; i--) if (sr.vals[i] != null) return i; return -1; };
+  const flaggedAll = !single && flag && mode === 'line' ? series.map((sr, k) => ({ sr, k, i: lastIdx(sr) })).filter((c) => c.sr.sev !== 'ok' && c.i >= 0) : [];
+  const top = [...flaggedAll].sort((a, b) => b.sr.vals[b.i] - a.sr.vals[a.i]).slice(0, 3);
+  const emph = new Set(top.map((c) => c.sr.name));
+  const byStatus = colorBy === 'status' && !single && flaggedAll.length <= 3;
+  const labelled = (narrow ? top.slice(0, 1) : top).map((c) => ({ ...c, y: Y(c.sr.vals[c.i]) })).sort((a, b) => a.y - b.y);
+  let prevY = -Infinity;
+  labelled.forEach((c) => { c.ly = Math.max(c.y, prevY + 16); prevY = c.ly; });
+  let nextY = P.t + ih + 4;
+  for (let i = labelled.length - 1; i >= 0; i--) { labelled[i].ly = Math.min(labelled[i].ly, nextY); nextY = labelled[i].ly - 16; }
+  const worst = top[0]?.sr.sev === 'critical' ? top[0].sr.name : null;
   const target = Math.max(1, Math.floor(iw / 72));
   const step = Math.max(1, Math.ceil(n / target));
   const order = [...series.keys()].sort((a, b) => (series[a].sev === 'ok' ? 0 : 1) - (series[b].sev === 'ok' ? 0 : 1));
@@ -146,23 +158,29 @@ export default function Chart({ series, dates, mode = 'line', f, yf, refLine, fl
 
           {mode === 'line' && order.map((k, rank) => {
             const s = series[k];
-            const flagged = !single && flag && s.sev !== 'ok';
-            const crit = s.sev === 'critical';
+            const flagged = emph.has(s.name);
             const stroke = color || (byStatus ? (flagged ? statusCol(s) : 'var(--ink3)') : col(s));
             const faint = byStatus && !flagged;
             const delay = `${(flagged ? 0.2 : 0) + rank * 0.06}s`;
-            const last = s.vals.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
-            const w = single ? 2.2 : flagged ? 2.8 : faint ? 1.3 : 1.7;
+            const w = single ? 2.2 : flagged ? 2.6 : faint ? 1.3 : 1.7;
             return (
               <g key={s.name}>
-                {(single || crit) && <path className="fi" style={{ '--d': '1s' }} d={`${lines[k]}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z`} fill={`url(#g${k}-${uid})`} />}
+                {(single || worst === s.name) && <path className="fi" style={{ '--d': '1s' }} d={`${lines[k]}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z`} fill={`url(#g${k}-${uid})`} />}
                 <path className={`ln ${faint ? 'g' : ''} ${eff === s.name ? 'on' : ''}`} style={{ '--d': delay, '--sc': col(s) }} pathLength="1" d={lines[k]} stroke={stroke} strokeOpacity={faint ? 0.5 : flagged || single ? 1 : 0.85} strokeWidth={w} />
-                {flagged && last != null && (
-                  <g className="pop" style={{ '--d': '1.25s' }}>
-                    <circle cx={X(last)} cy={Y(s.vals[last])} r="5" fill={stroke} stroke="var(--bg)" strokeWidth="2.5" />
-                    <text x={narrow ? X(last) - 10 : X(last) + 12} y={narrow ? Y(s.vals[last]) - 10 : Y(s.vals[last]) + 4} textAnchor={narrow ? 'end' : 'start'} fill={stroke} fontSize="12" fontWeight="600">{s.name}</text>
-                  </g>
-                )}
+              </g>
+            );
+          })}
+          {flaggedAll.map((c) => {
+            const stroke = byStatus ? statusCol(c.sr) : col(c.sr);
+            return <circle key={c.sr.name} className="pop" style={{ '--d': '1.25s' }} cx={X(c.i)} cy={Y(c.sr.vals[c.i])} r={emph.has(c.sr.name) ? 5 : 3.5} fill={stroke} stroke="var(--bg)" strokeWidth="2.5" />;
+          })}
+          {labelled.map((c) => {
+            const stroke = byStatus ? statusCol(c.sr) : col(c.sr);
+            const x = X(c.i);
+            return (
+              <g key={c.sr.name} className="fi" style={{ '--d': '1.3s' }}>
+                {Math.abs(c.ly - c.y) > 2 && <line x1={x + 6} y1={c.y} x2={x + 11} y2={c.ly} stroke={stroke} strokeOpacity=".6" />}
+                <text x={x + 14} y={c.ly + 4} fill={stroke} fontSize="12" fontWeight="600">{c.sr.name}</text>
               </g>
             );
           })}
